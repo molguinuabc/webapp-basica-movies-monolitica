@@ -1,0 +1,221 @@
+{% extends '../layouts/base.twig' %}
+
+{% block content %}
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="display-4 text-primary">
+                <i class="bi bi-film"></i> Gestor de Películas
+            </h1>
+            <p class="lead text-muted">Administra tu colección de películas</p>
+        </div>
+    </div>
+
+    <!-- Alertas (mensajes flash) -->
+    {% if mensaje %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-{{ mensaje.tipo }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-{{ mensaje.tipo == 'success' ? 'check-circle' : 'exclamation-triangle' }}"></i>
+                    {{ mensaje.texto }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Formulario para crear/editar película -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-plus-circle"></i>
+                    <span id="form-title">Nueva Película</span>
+                </div>
+                <div class="card-body">
+                    <form id="pelicula-form" method="POST" action="/peliculas">
+                        <input type="hidden" id="pelicula-id" name="id">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="titulo" class="form-label">Título *</label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" required>
+                                <div class="invalid-feedback">El título es requerido</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="director" class="form-label">Director *</label>
+                                <input type="text" class="form-control" id="director" name="director" required>
+                                <div class="invalid-feedback">El director es requerido</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label for="año" class="form-label">Año *</label>
+                                <input type="number" class="form-control" id="año" name="año" min="1888" max="2030" required>
+                                <div class="invalid-feedback">El año debe estar entre 1888 y 2030</div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="genero" class="form-label">Género *</label>
+                                <select class="form-select" id="genero" name="genero" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option value="Acción">Acción</option>
+                                    <option value="Aventura">Aventura</option>
+                                    <option value="Comedia">Comedia</option>
+                                    <option value="Drama">Drama</option>
+                                    <option value="Ciencia Ficción">Ciencia Ficción</option>
+                                    <option value="Fantasía">Fantasía</option>
+                                    <option value="Terror">Terror</option>
+                                    <option value="Romance">Romance</option>
+                                    <option value="Suspenso">Suspenso</option>
+                                    <option value="Animación">Animación</option>
+                                    <option value="Documental">Documental</option>
+                                    <option value="Musical">Musical</option>
+                                </select>
+                                <div class="invalid-feedback">El género es requerido</div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="duracion" class="form-label">Duración (minutos)</label>
+                                <input type="number" class="form-control" id="duracion" name="duracion" min="1">
+                                <div class="invalid-feedback">La duración debe ser positiva</div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="calificacion" class="form-label">Calificación (0-10)</label>
+                                <input type="number" class="form-control" id="calificacion" name="calificacion" min="0" max="10" step="0.1">
+                                <div class="invalid-feedback">La calificación debe estar entre 0 y 10</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" id="btn-cancelar" style="display: none;">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary ms-auto">
+                                <i class="bi bi-save"></i> <span id="btn-submit-text">Guardar Película</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Búsqueda y estadísticas -->
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <div class="input-group search-box">
+                <form method="GET" action="/" class="d-flex w-100">
+                    <input type="text" class="form-control" id="buscar-input" name="q" placeholder="Buscar películas..." value="{{ terminoBusqueda }}">
+                    <button class="btn btn-outline-primary" type="submit" id="btn-buscar">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a href="/" class="btn btn-outline-secondary" type="button" id="btn-limpiar-busqueda">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="d-flex align-items-center justify-content-end">
+                <span class="badge bg-info me-2" id="contador-peliculas">{{ contador }} película{{ contador != 1 ? 's' : '' }}</span>
+                <button class="btn btn-success" id="btn-refrescar">
+                    <i class="bi bi-arrow-clockwise"></i> Refrescar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de películas -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-collection-play"></i> Lista de Películas
+                </div>
+                <div class="card-body">
+                    {% if peliculas|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="tabla-peliculas">
+                                <thead>
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Director</th>
+                                        <th>Año</th>
+                                        <th>Género</th>
+                                        <th>Duración</th>
+                                        <th>Calificación</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="peliculas-body">
+                                    {% for pelicula in peliculas %}
+                                    <tr>
+                                        <td>{{ pelicula.titulo }}</td>
+                                        <td>{{ pelicula.director }}</td>
+                                        <td>{{ pelicula['año'] }}</td>
+                                        <td>{{ pelicula.genero }}</td>
+                                        <td>{{ pelicula.duracion ? pelicula.duracion ~ ' min' : '-' }}</td>
+                                        <td>
+                                            {% if pelicula.calificacion %}
+                                                <span class="rating-stars">
+                                                    {% for i in 1..5 %}
+                                                        {% if pelicula.calificacion >= i %}
+                                                            <i class="bi bi-star-fill"></i>
+                                                        {% elseif pelicula.calificacion >= i - 0.5 %}
+                                                            <i class="bi bi-star-half"></i>
+                                                        {% else %}
+                                                            <i class="bi bi-star"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    ({{ pelicula.calificacion|number_format(1) }})
+                                                </span>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action btn-editar" data-id="{{ pelicula.id }}">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action btn-eliminar" data-id="{{ pelicula.id }}">
+                                                <i class="bi bi-trash"></i> Eliminar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center" id="mensaje-vacio">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i>
+                                {% if terminoBusqueda %}
+                                    No se encontraron películas para "{{ terminoBusqueda }}".
+                                {% else %}
+                                    No hay películas para mostrar.
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <p class="text-muted">
+                <small>
+                    <i class="bi bi-code-slash"></i> Aplicación monolítica con Node.js, Express, twig y SQLite
+                    | <i class="bi bi-browser-chrome"></i> Frontend con Bootstrap 5
+                </small>
+            </p>
+        </div>
+    </div>
+{% endblock %}

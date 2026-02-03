@@ -1,0 +1,113 @@
+# Dependencias de Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# package-lock.json (normalmente se commitea para consistencia de dependencias)
+
+# Variables de entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+
+# Base de datos SQLite
+database/*.db
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Archivos de sistema operativo
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Archivos de IDE y editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-*
+*.code-workspace
+
+# Archivos de log
+*.log
+logs/
+
+# Directorio de configuración de herramientas de desarrollo
+.claude/
+
+# Archivos temporales
+*.tmp
+*.temp
+*.pid
+
+# Directorios de build y distribución
+dist/
+build/
+coverage/
+.nyc_output/
+
+# Sistema de módulos de Node (pods)
+.pnp
+.pnp.js
+
+# Otros
+*.seed
+*.pid.lock
+.cache/
+
+# Archivos de almacenamiento de sesión (si se usan)
+session/
+
+# Archivos de dump de base de datos
+dump.rdb
+
+# Testing (si se usan frameworks de testing)
+.junit
+.test
+.unit
+.integration
+
+# Archivos de docker (si se usan)
+docker-compose.override.yml
+
+# Archivos de usuario personalizados
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Archivos de Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Archivos de configuración de ESLint/Prettier (si se usan)
+.eslintcache
+.prettierignore
+
+# Archivos de caché de Node
+.npm
+
+# Archivos de Babel
+*.babelcache
+
+# Archivos de Parcel
+.parcel-cache/
+
+# Archivos de TypeScript (si se añaden en el futuro)
+*.tsbuildinfo
+dist-ts/
